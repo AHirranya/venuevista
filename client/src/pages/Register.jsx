@@ -14,6 +14,7 @@ function Register() {
   });
 
   const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -29,18 +30,23 @@ function Register() {
     try {
       setLoading(true);
       setMessage("");
+      setSuccess("");
 
       const res = await API.post("/auth/register", formData);
 
       localStorage.setItem("venuevista_token", res.data.token);
       localStorage.setItem("venuevista_user", JSON.stringify(res.data.user));
 
-      navigate("/home");
+      setSuccess("Account created successfully!");
+
+      setTimeout(() => {
+        navigate("/home");
+      }, 500);
     } catch (error) {
       setMessage(
         error.response?.data?.message ||
           error.response?.data?.error ||
-          "Registration failed"
+          "Registration failed. Check backend URL, CORS, and database."
       );
     } finally {
       setLoading(false);
@@ -66,8 +72,8 @@ function Register() {
       </div>
 
       <div className="auth-layout">
-        <div className="auth-left-panel">
-          <span className="hero-badge">Join VenueVista</span>
+        <section className="auth-left-panel">
+          <span className="auth-badge">Join VenueVista</span>
 
           <h1>Create your premium booking account.</h1>
 
@@ -98,15 +104,16 @@ function Register() {
               <p>Celebration planning</p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="auth-card premium-auth-card">
+        <section className="premium-auth-card">
           <div className="auth-card-header">
             <h2>Create Account</h2>
             <p>Start planning dining, celebrations, stays, and surprises.</p>
           </div>
 
           {message && <div className="message error-message">{message}</div>}
+          {success && <div className="message">{success}</div>}
 
           <form onSubmit={handleRegister} className="auth-form">
             <label>Full Name</label>
@@ -148,7 +155,7 @@ function Register() {
           <p className="auth-bottom-text">
             Already have an account? <Link to="/login">Login</Link>
           </p>
-        </div>
+        </section>
       </div>
     </div>
   );

@@ -43,7 +43,7 @@ function Login() {
       setMessage(
         error.response?.data?.message ||
           error.response?.data?.error ||
-          "Login failed"
+          "Login failed. Check backend URL, CORS, and database."
       );
     } finally {
       setLoading(false);
@@ -69,8 +69,8 @@ function Login() {
       </div>
 
       <div className="auth-layout">
-        <div className="auth-left-panel">
-          <span className="hero-badge">Welcome Back</span>
+        <section className="auth-left-panel">
+          <span className="auth-badge">Welcome Back</span>
 
           <h1>Login to manage your complete booking journey.</h1>
 
@@ -100,9 +100,9 @@ function Login() {
               <p>Admin dashboard</p>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="auth-card premium-auth-card">
+        <section className="premium-auth-card">
           <div className="auth-card-header">
             <h2>Login</h2>
             <p>Access your VenueVista account.</p>
@@ -145,7 +145,7 @@ function Login() {
           <p className="auth-bottom-text">
             New to VenueVista? <Link to="/register">Create account</Link>
           </p>
-        </div>
+        </section>
       </div>
     </div>
   );
