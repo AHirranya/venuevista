@@ -9,6 +9,7 @@ function VenueList() {
   const [search, setSearch] = useState("");
   const [type, setType] = useState("all");
   const [city, setCity] = useState("all");
+  const [foodType, setFoodType] = useState("all");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
@@ -53,12 +54,18 @@ function VenueList() {
       venue.location?.toLowerCase().includes(searchText) ||
       venue.city?.toLowerCase().includes(searchText) ||
       venue.description?.toLowerCase().includes(searchText) ||
-      venue.type?.toLowerCase().includes(searchText);
+      venue.type?.toLowerCase().includes(searchText) ||
+      venue.speciality?.toLowerCase().includes(searchText);
 
     const matchesType = type === "all" || venue.type === type;
     const matchesCity = city === "all" || venue.city === city;
 
-    return matchesSearch && matchesType && matchesCity;
+    const matchesFoodType =
+      foodType === "all" ||
+      venue.food_type === foodType ||
+      (foodType === "restaurant_all" && venue.type === "restaurant");
+
+    return matchesSearch && matchesType && matchesCity && matchesFoodType;
   });
 
   const getTypeLabel = (venueType) => {
@@ -79,6 +86,21 @@ function VenueList() {
     return "Book Now";
   };
 
+  const getFoodLabel = (foodValue) => {
+    if (foodValue === "veg") return "🥦 Pure Veg";
+    if (foodValue === "non_veg") return "🍗 Non-Veg";
+    if (foodValue === "both") return "🍽️ Veg & Non-Veg";
+    return "📍 Venue";
+  };
+
+  const handleFoodFilter = (value) => {
+    setFoodType(value);
+
+    if (value === "veg" || value === "non_veg" || value === "both") {
+      setType("restaurant");
+    }
+  };
+
   return (
     <div className="page">
       <div className="premium-app-navbar">
@@ -86,9 +108,7 @@ function VenueList() {
 
         <div className="customer-nav-actions">
           <ThemeToggle />
-
           <Link to="/home">Home</Link>
-
           <Link to="/my-bookings">My Bookings</Link>
         </div>
       </div>
@@ -98,8 +118,9 @@ function VenueList() {
           <span className="hero-badge">Explore Venues</span>
           <h2>Hyderabad venues for every occasion</h2>
           <p>
-            Book restaurants, cafes, hotel rooms, vacation stays, banquets, and
-            activity places in one professional platform.
+            Book restaurants, cafes, hotels, vacation stays, banquets, and
+            activity places. Restaurants can be filtered by veg, non-veg, and
+            mixed food options with places and reviews.
           </p>
         </div>
 
@@ -110,13 +131,72 @@ function VenueList() {
 
       {message && <div className="message error-message">{message}</div>}
 
+      <div className="food-filter-panel">
+        <div>
+          <h3>Restaurant Food Filters</h3>
+          <p>Separate veg and non-veg restaurants with ratings and reviews.</p>
+        </div>
+
+        <div className="food-filter-actions">
+          <button
+            type="button"
+            className={
+              foodType === "all" ? "food-filter-btn active-food" : "food-filter-btn"
+            }
+            onClick={() => {
+              setFoodType("all");
+              setType("all");
+            }}
+          >
+            All Venues
+          </button>
+
+          <button
+            type="button"
+            className={
+              foodType === "veg" ? "food-filter-btn active-food veg-food" : "food-filter-btn veg-food"
+            }
+            onClick={() => handleFoodFilter("veg")}
+          >
+            🥦 Veg Restaurants
+          </button>
+
+          <button
+            type="button"
+            className={
+              foodType === "non_veg"
+                ? "food-filter-btn active-food nonveg-food"
+                : "food-filter-btn nonveg-food"
+            }
+            onClick={() => handleFoodFilter("non_veg")}
+          >
+            🍗 Non-Veg Restaurants
+          </button>
+
+          <button
+            type="button"
+            className={
+              foodType === "both"
+                ? "food-filter-btn active-food both-food"
+                : "food-filter-btn both-food"
+            }
+            onClick={() => handleFoodFilter("both")}
+          >
+            🍽️ Veg & Non-Veg
+          </button>
+        </div>
+      </div>
+
       <div className="category-strip">
         <button
           type="button"
           className={
             type === "all" ? "category-pill active-category" : "category-pill"
           }
-          onClick={() => setType("all")}
+          onClick={() => {
+            setType("all");
+            setFoodType("all");
+          }}
         >
           All
         </button>
@@ -192,7 +272,7 @@ function VenueList() {
 
       <div className="search-section">
         <input
-          placeholder="Search hotels, cafes, restaurants, banquets..."
+          placeholder="Search restaurants, veg, non-veg, places, reviews..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -205,6 +285,13 @@ function VenueList() {
           <option value="vacation_stay">Vacation Stays</option>
           <option value="banquet">Banquets</option>
           <option value="activity_place">Activity Places</option>
+        </select>
+
+        <select value={foodType} onChange={(e) => handleFoodFilter(e.target.value)}>
+          <option value="all">All Food Types</option>
+          <option value="veg">Veg Restaurants</option>
+          <option value="non_veg">Non-Veg Restaurants</option>
+          <option value="both">Veg & Non-Veg</option>
         </select>
 
         <select value={city} onChange={(e) => setCity(e.target.value)}>
@@ -246,13 +333,39 @@ function VenueList() {
                   <span className="venue-rating">⭐ {venue.rating || "4.5"}</span>
                 </div>
 
+                {venue.type === "restaurant" && (
+                  <div className={`food-badge ${venue.food_type || "both"}`}>
+                    {getFoodLabel(venue.food_type)}
+                  </div>
+                )}
+
                 <h3>{venue.name}</h3>
 
                 <p className="venue-location">
-                  {venue.location}, {venue.city}
+                  📍 {venue.location}, {venue.city}
                 </p>
 
                 <p>{venue.description}</p>
+
+                {venue.speciality && (
+                  <p className="speciality-text">
+                    <strong>Speciality:</strong> {venue.speciality}
+                  </p>
+                )}
+
+                {venue.type === "restaurant" && (
+                  <div className="review-box">
+                    <div>
+                      <strong>⭐ {venue.rating || "4.5"}</strong>
+                      <span>{venue.review_count || 0}+ reviews</span>
+                    </div>
+
+                    <p>
+                      {venue.review_summary ||
+                        "Good customer experience and popular food place."}
+                    </p>
+                  </div>
+                )}
 
                 <div className="venue-meta-row">
                   <span>👥 Capacity: {venue.capacity || "N/A"}</span>
@@ -275,7 +388,8 @@ function VenueList() {
           {filteredVenues.length === 0 && (
             <div className="empty-state">
               <h3>No venues found</h3>
-              <p>Try changing your search, city, or category filter.</p>
+              <p>Try changing search, city, category, or food type filter.</p>
+
               <button type="button" onClick={fetchVenues}>
                 Reload Venues
               </button>

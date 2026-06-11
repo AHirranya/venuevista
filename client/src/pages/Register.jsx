@@ -1,78 +1,155 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API from "../api";
+import BrandLogo from "../components/BrandLogo";
+import ThemeToggle from "../components/ThemeToggle";
 
 function Register() {
   const navigate = useNavigate();
 
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: ""
   });
 
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
+    setFormData({
+      ...formData,
       [e.target.name]: e.target.value
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
-    setMessage("");
 
     try {
-      const res = await API.post("/auth/register", form);
-      setMessage(res.data.message);
-      setTimeout(() => navigate("/login"), 800);
+      setLoading(true);
+      setMessage("");
+
+      const res = await API.post("/auth/register", formData);
+
+      localStorage.setItem("venuevista_token", res.data.token);
+      localStorage.setItem("venuevista_user", JSON.stringify(res.data.user));
+
+      navigate("/home");
     } catch (error) {
-      setMessage(error.response?.data?.message || "Registration failed");
+      setMessage(
+        error.response?.data?.message ||
+          error.response?.data?.error ||
+          "Registration failed"
+      );
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="auth-page">
-      <form className="auth-card" onSubmit={handleSubmit}>
-        <h2>Create Account</h2>
-        <p>Start planning dining, celebrations, and surprises.</p>
+    <div className="auth-screen">
+      <div className="auth-topbar">
+        <BrandLogo />
 
-        {message && <div className="message">{message}</div>}
+        <div className="auth-top-actions">
+          <ThemeToggle />
 
-        <input
-          name="name"
-          placeholder="Full name"
-          value={form.name}
-          onChange={handleChange}
-          required
-        />
+          <Link to="/" className="auth-nav-link">
+            Home
+          </Link>
 
-        <input
-          name="email"
-          type="email"
-          placeholder="Email address"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
+          <Link to="/login" className="auth-nav-button">
+            Login
+          </Link>
+        </div>
+      </div>
 
-        <input
-          name="password"
-          type="password"
-          placeholder="Password minimum 6 characters"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
+      <div className="auth-layout">
+        <div className="auth-left-panel">
+          <span className="hero-badge">Join VenueVista</span>
 
-        <button type="submit">Register</button>
+          <h1>Create your premium booking account.</h1>
 
-        <span>
-          Already have an account? <Link to="/login">Login</Link>
-        </span>
-      </form>
+          <p>
+            Book hotels, cafes, restaurants, celebrations, vacation stays, food
+            pre-orders, reminders, payments, and event experiences from one
+            modern platform.
+          </p>
+
+          <div className="auth-benefits">
+            <div>
+              <span>🏨</span>
+              <p>Hotel room stays</p>
+            </div>
+
+            <div>
+              <span>☕</span>
+              <p>Cafe reservations</p>
+            </div>
+
+            <div>
+              <span>🍽️</span>
+              <p>Restaurant bookings</p>
+            </div>
+
+            <div>
+              <span>🎂</span>
+              <p>Celebration planning</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="auth-card premium-auth-card">
+          <div className="auth-card-header">
+            <h2>Create Account</h2>
+            <p>Start planning dining, celebrations, stays, and surprises.</p>
+          </div>
+
+          {message && <div className="message error-message">{message}</div>}
+
+          <form onSubmit={handleRegister} className="auth-form">
+            <label>Full Name</label>
+            <input
+              type="text"
+              name="name"
+              placeholder="Enter your full name"
+              value={formData.name}
+              onChange={handleChange}
+              required
+            />
+
+            <label>Email Address</label>
+            <input
+              type="email"
+              name="email"
+              placeholder="Enter your email address"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+
+            <label>Password</label>
+            <input
+              type="password"
+              name="password"
+              placeholder="Minimum 6 characters"
+              value={formData.password}
+              onChange={handleChange}
+              minLength="6"
+              required
+            />
+
+            <button type="submit" disabled={loading}>
+              {loading ? "Creating Account..." : "Register"}
+            </button>
+          </form>
+
+          <p className="auth-bottom-text">
+            Already have an account? <Link to="/login">Login</Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }
